@@ -57,6 +57,8 @@ const AYARLAR = {
   sarki: { ad: "Şarkı Adı", sanatci: "Sanatçı", kapak: "", sure: "3:30" },
   // Bölümü tamamen gizlemek için false yap:
   sarkiBolumuGoster: true,
+  // Spotify mini sunucusunun adresi (doluysa Last.fm yerine bu kullanılır)
+  spotifyAdres: "",
 
   // Görüntülenme sayacı (true = açık, false = kapalı)
   goruntulenmeSayaci: true,
@@ -471,6 +473,24 @@ setInterval(() => {
 }, 1000);
 
 if (!A.sarkiBolumuGoster) $('sarkiBolumu').classList.add('gizli');
+else if (A.spotifyAdres) {
+  // Spotify (mini sunucu üzerinden): anlık şarkı, gerçek süre ve ilerleme
+  const spotifyKontrol = () => fetch(A.spotifyAdres + '?t=' + Date.now()).then(r => r.json()).then(d => {
+    if (!d.caliyor) { calan = null; cevrimdisi(); return; }
+    $('sarkiBolumu').classList.remove('cevrimdisi');
+    const anahtar = d.sarki + '|' + d.sanatci;
+    if (calan !== anahtar) {
+      calan = anahtar;
+      $('sAd').textContent = d.sarki; $('sSanatci').textContent = d.sanatci;
+      kapakKoy(d.kapak);
+    }
+    toplam = Math.round((d.sure || 0) / 1000);
+    baslangic = Date.now() - (d.ilerleme || 0);
+    $('sSure').textContent = toplam ? sureYaz(toplam) : '–:––';
+  }).catch(() => cevrimdisi());
+  cevrimdisi(); $('sAd').textContent = 'Yükleniyor…';
+  spotifyKontrol(); setInterval(spotifyKontrol, 5000);
+}
 else if (A.lastfmKullanici && A.lastfmApiAnahtari) {
   const kontrol = () => fetch(`https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${encodeURIComponent(A.lastfmKullanici)}&api_key=${A.lastfmApiAnahtari}&format=json&limit=1`)
     .then(r => r.json()).then(d => {
