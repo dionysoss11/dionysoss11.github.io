@@ -2,8 +2,8 @@
   "isim": "dionysos",
   "kullaniciAdi": "",
   "durum": "Çevrimiçi",
-  "profilFoto": "avatar.jpg?v=1796743611353",
-  "kapakFoto": "banner.jpg?v=1796743596691",
+  "profilFoto": "tema-avatar.jpg",
+  "kapakFoto": "tema-kapak.jpg",
   "ustYazi": "1881-193∞  ",
   "otomatikKonum": true,
   "sehir": "İstanbul, TR",
@@ -47,6 +47,8 @@
       "adres": "dionysoss61@gmail.com"
     }
   ],
-  "varsayilanRenk": "kirmizi",
-  "spotifyAdres": "https://spotify.dionysoss61.workers.dev/now"
+  "varsayilanRenk": "mor",
+  "spotifyAdres": "https://spotify.dionysoss61.workers.dev/now",
+  "arkaPlanFoto": "tema-arka.jpg",
+  "sayfaArkaPlan": "tema-arka.jpg"
 }
