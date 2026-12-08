@@ -1,36 +1,31 @@
 {
-  "isim": "Adın Soyadın",
-  "kullaniciAdi": "@kullaniciadi",
+  "isim": "dionysos",
+  "kullaniciAdi": "",
   "durum": "Çevrimiçi",
-  "profilFoto": "avatar.jpg",
-  "kapakFoto": "banner.jpg",
-  "ustYazi": "Buraya kısa bir söz ya da durum yaz",
+  "profilFoto": "avatar.jpg?v=1796743611353",
+  "kapakFoto": "banner.jpg?v=1796743596691",
+  "ustYazi": "1881-193∞  ",
   "otomatikKonum": true,
   "sehir": "İstanbul, TR",
   "baglantilar": [
     {
       "tur": "instagram",
       "yazi": "Instagram",
-      "adres": "https://instagram.com/kullaniciadi"
+      "adres": "https://www.instagram.com/egemenxlq/"
     },
     {
       "tur": "spotify",
       "yazi": "Spotify",
-      "adres": "https://open.spotify.com/user/kullaniciadi"
-    },
-    {
-      "tur": "github",
-      "yazi": "GitHub",
-      "adres": "https://github.com/kullaniciadi"
+      "adres": "https://open.spotify.com/intl-tr/"
     },
     {
       "tur": "tiktok",
       "yazi": "TikTok",
-      "adres": "https://tiktok.com/@kullaniciadi"
+      "adres": "https://www.tiktok.com/@dionysoss11?lang=tr-TR"
     }
   ],
-  "webSitesi": "siten.com",
-  "hakkinda": "Kendin hakkında bir iki cümle.",
+  "webSitesi": "https://www.instagram.com/touchmenfc/",
+  "hakkinda": "61'-34'",
   "alinti": "Per aspera ad astra",
   "lastfmKullanici": "",
   "lastfmApiAnahtari": "",
@@ -41,20 +36,15 @@
     "sure": "3:30"
   },
   "sarkiBolumuGoster": true,
-  "goruntulenmeSayaci": true,
+  "goruntulenmeSayaci": false,
   "goatcounterKodu": "dionysoss11",
   "arkaBaslik": "Bana Ulaş",
-  "arkaYazi": "İş birlikleri ve sorular için yazabilirsin.",
+  "arkaYazi": "",
   "arkaBaglantilar": [
     {
       "tur": "mail",
       "yazi": "E-posta gönder",
-      "adres": "mailto:ornek@mail.com"
-    },
-    {
-      "tur": "web",
-      "yazi": "Web sitem",
-      "adres": "https://siten.com"
+      "adres": "dionysoss61@gmail.com"
     }
   ],
   "varsayilanRenk": "kirmizi"
