@@ -5,7 +5,7 @@
   "profilFoto": "avatar.jpg?v=1796760295777",
   "kapakFoto": "banner.jpg?v=1796760738076",
   "ustYazi": "1881-193∞  ",
-  "otomatikKonum": true,
+  "otomatikKonum": false,
   "sehir": "İstanbul, TR",
   "baglantilar": [
     {
@@ -47,7 +47,7 @@
       "adres": "dionysoss61@gmail.com"
     }
   ],
-  "varsayilanRenk": "mor",
+  "varsayilanRenk": "kirmizi",
   "spotifyAdres": "https://spotify.dionysoss61.workers.dev/now",
   "arkaPlanFoto": "tema-arka.jpg",
   "sayfaArkaPlan": "tema-arka.jpg"
