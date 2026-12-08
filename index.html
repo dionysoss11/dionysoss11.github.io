@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+
+<script>
+/* ============================================================
+   ✏️  AYARLAR
+   Bilgileri "Profil Yönetimi" uygulamasından değiştirebilirsin; uygulama
+   config.json dosyasını günceller ve oradaki değerler buradakilerin yerine geçer.
+   Uygulamayı kullanmazsan bu bölümü elle de düzenleyebilirsin.
+   Tırnak işaretlerinin ( "..." ) içini değiştir, tırnakları silme.
+   ============================================================ */
+const AYARLAR = {
+  isim: "Adın Soyadın",
+  kullaniciAdi: "@kullaniciadi",
+  durum: "Çevrimiçi",                 // "Çevrimiçi", "Meşgul", "Uzakta" ...
+
+  // Fotoğraflar: dosyayı repoya yükle, adını buraya yaz.
+  // Boş bırakırsan ("") renkli bir arka plan gösterilir.
+  profilFoto: "avatar.jpg",
+  kapakFoto: "banner.jpg",
+
+  ustYazi: "Buraya kısa bir söz ya da durum yaz",
+
+  // Konum, hava durumu ve saat
+  // otomatikKonum: true  → siteye giren kişinin şehri, sıcaklığı ve saati gösterilir
+  // otomatikKonum: false → aşağıya yazdığın şehrin sıcaklığı ve saati gösterilir
+  otomatikKonum: true,
+  sehir: "İstanbul, TR",              // otomatik bulunamazsa da bu kullanılır
+
+  // Bağlantı butonları. Tür seçenekleri:
+  // instagram, spotify, github, tiktok, youtube, x, discord, mail, web
+  baglantilar: [
+    { tur: "instagram", yazi: "Instagram", adres: "https://instagram.com/kullaniciadi" },
+    { tur: "spotify",   yazi: "Spotify",   adres: "https://open.spotify.com/user/kullaniciadi" },
+    { tur: "github",    yazi: "GitHub",    adres: "https://github.com/kullaniciadi" },
+    { tur: "tiktok",    yazi: "TikTok",    adres: "https://tiktok.com/@kullaniciadi" },
+  ],
+
+  // Hakkında bölümü
+  webSitesi: "siten.com",             // istemiyorsan "" yap
+  hakkinda: "Kendin hakkında bir iki cümle.",
+  alinti: "Per aspera ad astra",      // istemiyorsan "" yap
+
+  // Şu an dinliyor bölümü
+  // Last.fm hesabın varsa kullanıcı adını ve API anahtarını yaz,
+  // gerçekten dinlediğin şarkı otomatik görünür.
+  // (Anahtar almak için: last.fm/api/account/create)
+  lastfmKullanici: "",
+  lastfmApiAnahtari: "",
+  // Last.fm yoksa burada yazan şarkı gösterilir:
+  sarki: { ad: "Şarkı Adı", sanatci: "Sanatçı", kapak: "", sure: "3:30" },
+  // Bölümü tamamen gizlemek için false yap:
+  sarkiBolumuGoster: true,
+
+  // Görüntülenme sayacı (true = açık, false = kapalı)
+  goruntulenmeSayaci: true,
+
+  // Ziyaretçi istatistikleri (GoatCounter, ücretsiz)
+  // goatcounter.com'da hesap aç, seçtiğin kodu buraya yaz.
+  // Örnek: adresin "eren.goatcounter.com" ise buraya "eren" yaz.
+  goatcounterKodu: "",
+
+  // "DÖNDÜR" butonuna basınca kartın arkasında görünenler
+  arkaBaslik: "Bana Ulaş",
+  arkaYazi: "İş birlikleri ve sorular için yazabilirsin.",
+  arkaBaglantilar: [
+    { tur: "mail", yazi: "E-posta gönder", adres: "mailto:ornek@mail.com" },
+    { tur: "web",  yazi: "Web sitem",      adres: "https://siten.com" },
+  ],
+
+  // Renk teması: "kirmizi", "mor", "yesil", "camgobegi"
+  varsayilanRenk: "kirmizi",
+};
+/* ============================ AYARLAR BİTTİ ============================ */
+</script>
+
+<style>
+  :root { --accent:#ff2d55; --bg:#0b0b0d; --card:#141416; --panel:#1b1b1e; --line:#2a2a2e; --text:#f2f2f4; --muted:#9a9aa2; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { background:var(--bg); color:var(--text); font-family:Inter,system-ui,-apple-system,sans-serif; min-height:100vh; }
+  body { display:flex; justify-content:center; padding:24px 14px 48px; overflow-x:hidden; }
+  a { color:inherit; text-decoration:none; }
+
+  #parcacik { position:fixed; inset:0; pointer-events:none; z-index:0; }
+
+  .sahne { position:relative; z-index:1; width:100%; max-width:440px; perspective:1600px; }
+  .kart { position:relative; transition:transform .3s ease-in-out; }
+  .kart.yarim { transform:rotateY(90deg); }
+  .kart .arka, .kart.arkada .on { display:none; }
+  .kart.arkada .arka { display:flex; }
+  .yuz { background:var(--card); border:1px solid var(--line); border-radius:28px; overflow:hidden;
+         box-shadow:0 0 0 1px rgba(255,255,255,.02), 0 30px 80px -20px color-mix(in srgb, var(--accent) 35%, transparent); }
+
+  .kapak { height:190px; position:relative; background:linear-gradient(135deg, color-mix(in srgb,var(--accent) 60%,#000), #1a1a2e 70%); background-size:cover; background-position:center; }
+  .kapak::after { content:""; position:absolute; inset:0; background:linear-gradient(to bottom, transparent 40%, var(--card)); }
+  .renkler { position:absolute; top:16px; left:16px; z-index:2; display:flex; gap:10px; padding:9px 12px; background:rgba(0,0,0,.55); border-radius:999px; backdrop-filter:blur(8px); }
+  .renkler button { width:18px; height:18px; border-radius:50%; border:0; cursor:pointer; transition:transform .2s; }
+  .renkler button:hover { transform:scale(1.2); }
+  .renkler button.secili { outline:2px solid #fff; outline-offset:2px; }
+  .izlenme { position:absolute; top:16px; right:16px; z-index:2; display:none; align-items:center; gap:7px; padding:8px 14px; border-radius:999px; border:1.5px solid var(--accent);
+             background:rgba(0,0,0,.55); color:var(--accent); font-size:14px; backdrop-filter:blur(8px); }
+
+  .ust { position:relative; z-index:2; display:flex; gap:16px; padding:0 20px; margin-top:-80px; align-items:flex-end; }
+  .avatar { position:relative; flex-shrink:0; width:112px; height:112px; border-radius:50%; padding:5px; background:var(--card); border:2px solid var(--line); }
+  .avatar .resim { width:100%; height:100%; border-radius:50%; background:linear-gradient(135deg,var(--accent),#5b2bff); background-size:cover; background-position:center;
+                   display:grid; place-items:center; font-size:38px; font-weight:800; }
+  .avatar .nokta { position:absolute; right:6px; bottom:8px; width:20px; height:20px; border-radius:50%; background:var(--accent); border:4px solid var(--card); box-shadow:0 0 12px var(--accent); }
+  .kimlik { flex:1; min-width:0; padding-bottom:4px; }
+  .kimlik h1 { font-size:28px; font-weight:800; letter-spacing:-.5px; line-height:1.1; overflow-wrap:anywhere; }
+  .kimlik .kadi { color:var(--muted); margin:4px 0 8px; }
+  .alt-satir { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .durum { display:inline-flex; align-items:center; gap:7px; padding:5px 12px; border-radius:999px; background:var(--panel); border:1px solid var(--line); font-size:13px; color:#ccc; }
+  .durum i { width:7px; height:7px; border-radius:50%; background:#8a8a90; }
+  .dondur { display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 14px; border-radius:12px; border:1.5px solid var(--accent); background:transparent;
+            color:var(--accent); font:800 12px Inter,sans-serif; letter-spacing:.5px; cursor:pointer; transition:background .2s; }
+  .dondur:hover { background:color-mix(in srgb,var(--accent) 15%,transparent); }
+
+  .icerik { padding:20px; display:flex; flex-direction:column; gap:16px; }
+  .ust-yazi { padding:16px 18px; border-radius:16px; background:var(--panel); border:1px solid var(--line); font-size:17px; }
+  .bilgi { align-self:flex-start; display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 16px; border-radius:999px; background:#0f0f11; border:1px solid var(--line); font-size:14px; color:#ccc; }
+  .bilgi .saat { color:var(--accent); font-weight:600; font-variant-numeric:tabular-nums; }
+  .bilgi b { color:#555; }
+
+  .linkler { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .link { display:flex; align-items:center; gap:12px; padding:16px 18px; border-radius:16px; background:var(--panel); border:1px solid var(--line); font-weight:500; font-size:16px;
+          transition:transform .2s, border-color .2s; }
+  .link:hover { transform:translateY(-2px); border-color:var(--accent); }
+  .link svg { width:22px; height:22px; flex-shrink:0; fill:var(--accent); }
+
+  .baslik { color:var(--accent); font-weight:800; font-size:13px; letter-spacing:1px; margin-top:6px; }
+  .web { display:flex; align-items:center; gap:8px; }
+  .web svg { width:18px; height:18px; fill:#fff; }
+  .alinti { align-self:flex-start; color:var(--accent); font-style:italic; font-weight:600; border-bottom:1.5px dotted var(--accent); padding-bottom:3px; }
+
+  .dinliyor-bas { display:flex; align-items:center; gap:12px; font-weight:800; font-size:14px; letter-spacing:1px; color:#ccc; margin-top:6px; }
+  .dinliyor-bas .kayit { width:20px; height:20px; border-radius:50%; border:2px solid var(--accent); display:grid; place-items:center; }
+  .dinliyor-bas .kayit::after { content:""; width:10px; height:10px; border-radius:50%; background:var(--accent); }
+  .ekolayzer { margin-left:auto; display:flex; gap:3px; align-items:flex-end; height:18px; }
+  .ekolayzer i { width:4px; background:var(--accent); border-radius:2px; animation:zipla 1s infinite ease-in-out; }
+  .ekolayzer i:nth-child(2){animation-delay:.2s} .ekolayzer i:nth-child(3){animation-delay:.4s}
+  @keyframes zipla { 0%,100%{height:30%} 50%{height:100%} }
+  .sarki { display:flex; gap:16px; padding:16px; border-radius:18px; background:var(--panel); border:1px solid var(--line); }
+  .sarki .kapak-s { width:84px; height:84px; flex-shrink:0; border-radius:12px; background:#26262a center/cover; display:grid; place-items:center; font-size:30px; }
+  .sarki .detay { flex:1; min-width:0; display:flex; flex-direction:column; }
+  .sarki .ad { font-weight:800; font-size:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:30px; }
+  .sarki .sanatci { color:var(--muted); font-size:14px; margin-top:4px; }
+  .sarki .cubuk { height:5px; border-radius:3px; background:#333; margin-top:auto; overflow:hidden; }
+  .sarki .cubuk i { display:block; height:100%; width:0; background:var(--accent); transition:width 1s linear; }
+  .sarki .zaman { display:flex; justify-content:space-between; color:var(--muted); font-size:12px; margin-top:6px; font-variant-numeric:tabular-nums; }
+  .sarki .spot { position:absolute; right:0; top:0; width:24px; height:24px; fill:var(--accent); }
+
+  .arka { flex-direction:column; }
+  .arka-ust { position:relative; padding:30px 22px 24px; display:flex; align-items:center; gap:14px; border-bottom:1px solid var(--line);
+              background:radial-gradient(120% 140% at 0% 0%, color-mix(in srgb,var(--accent) 35%,transparent), transparent 60%); }
+  .mini-avatar { width:58px; height:58px; flex-shrink:0; border-radius:50%; border:2px solid var(--accent); background:linear-gradient(135deg,var(--accent),#5b2bff) center/cover;
+                 display:grid; place-items:center; font-weight:800; font-size:22px; }
+  .arka-ust .ad { font-weight:800; font-size:19px; }
+  .arka-ust .alt { color:var(--muted); font-size:14px; margin-top:2px; }
+  .arka-govde { padding:24px 22px 26px; display:flex; flex-direction:column; gap:14px; }
+  .arka-govde h2 { font-size:26px; font-weight:800; letter-spacing:-.4px; }
+  .arka-govde p { color:#b5b5bc; line-height:1.6; font-size:15px; }
+  .istatistik { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .istatistik div { padding:14px 16px; border-radius:16px; background:var(--panel); border:1px solid var(--line); min-width:0; }
+  .istatistik small { display:block; color:var(--muted); font-size:12px; letter-spacing:.5px; text-transform:uppercase; }
+  .istatistik b { display:block; margin-top:6px; font-size:18px; color:var(--accent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .iletisim { display:flex; flex-direction:column; gap:10px; }
+  .iletisim a { display:flex; align-items:center; gap:14px; padding:12px 14px; border-radius:16px; background:var(--panel); border:1px solid var(--line); transition:border-color .2s, transform .2s; }
+  .iletisim a:hover { border-color:var(--accent); transform:translateX(3px); }
+  .iletisim .ik { width:42px; height:42px; flex-shrink:0; border-radius:12px; display:grid; place-items:center; background:color-mix(in srgb,var(--accent) 15%,transparent); }
+  .iletisim .ik svg { width:20px; height:20px; fill:var(--accent); }
+  .iletisim .yazi { flex:1; min-width:0; }
+  .iletisim .yazi b { display:block; font-weight:600; }
+  .iletisim .yazi small { display:block; color:var(--muted); font-size:13px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .iletisim .ok { color:var(--muted); font-size:20px; }
+  .buton { width:100%; padding:15px; border-radius:16px; font:700 15px Inter,sans-serif; cursor:pointer; }
+  .buton.dolu { background:var(--accent); color:#fff; border:0; margin-top:4px; }
+  .buton.bos { background:transparent; color:var(--accent); border:1.5px solid var(--accent); }
+  .bildirim { position:fixed; left:50%; bottom:28px; transform:translate(-50%,20px); opacity:0; z-index:9; padding:12px 18px; border-radius:999px;
+              background:#fff; color:#111; font-weight:600; font-size:14px; transition:.3s; pointer-events:none; }
+  .bildirim.goster { opacity:1; transform:translate(-50%,0); }
+  .gizli { display:none !important; }
+</style>
+</head>
+<body>
+<canvas id="parcacik"></canvas>
+<div class="bildirim" id="bildirim"></div>
+
+<div class="sahne">
+  <div class="kart" id="kart">
+    <!-- ÖN YÜZ -->
+    <div class="yuz on">
+      <div class="kapak" id="kapak">
+        <div class="renkler" id="renkler"></div>
+        <div class="izlenme" id="izlenme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5c-5 0-9 4.5-10 7 1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7zm0 11a4 4 0 110-8 4 4 0 010 8zm0-6a2 2 0 100 4 2 2 0 000-4z"/></svg>
+          <span id="izlenmeSayi">0</span>
+        </div>
+      </div>
+
+      <div class="ust">
+        <div class="avatar"><div class="resim" id="avatar"></div><span class="nokta"></span></div>
+        <div class="kimlik">
+          <h1 id="isim"></h1>
+          <div class="kadi" id="kadi"></div>
+          <div class="alt-satir">
+            <span class="durum"><i></i><span id="durum"></span></span>
+            <button class="dondur" onclick="dondur()">
+              <span style="font-size:17px;line-height:1">↻</span>
+              DÖNDÜR
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="icerik">
+        <div class="ust-yazi" id="ustYazi"></div>
+        <div class="bilgi">
+          <span>📍 <span id="sehir"></span></span><b>•</b>
+          <span id="hava">… °C</span><b>•</b>
+          <span class="saat" id="saat">--:--:--</span>
+        </div>
+        <div class="linkler" id="linkler"></div>
+
+        <div class="baslik">HAKKINDA</div>
+        <a class="web" id="web"></a>
+        <p id="hakkinda"></p>
+        <span class="alinti" id="alinti"></span>
+
+        <div id="sarkiBolumu">
+          <div class="dinliyor-bas"><span class="kayit"></span>ŞU AN DİNLİYOR<span class="ekolayzer"><i></i><i></i><i></i></span></div>
+          <div class="sarki" style="margin-top:14px">
+            <div class="kapak-s" id="sKapak">🎵</div>
+            <div class="detay" style="position:relative">
+              <div class="ad" id="sAd">Yükleniyor…</div>
+              <div class="sanatci" id="sSanatci">Spotify / Last.fm</div>
+              <svg class="spot" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm4.6 14.4a.6.6 0 01-.9.2c-2.4-1.5-5.4-1.8-9-1a.6.6 0 11-.2-1.2c3.9-.9 7.2-.5 9.9 1.1.3.2.4.6.2.9zm1.2-2.7a.8.8 0 01-1 .3c-2.7-1.7-6.9-2.2-10.1-1.2a.8.8 0 01-.5-1.5c3.7-1.1 8.3-.6 11.4 1.4.4.2.5.7.2 1zm.1-2.8C14.7 9 9.4 8.8 6.3 9.7a.9.9 0 11-.5-1.8c3.5-1.1 9.4-.9 13.1 1.3a.9.9 0 01-1 1.7z"/></svg>
+              <div class="cubuk"><i id="sCubuk"></i></div>
+              <div class="zaman"><span id="sGecen">0:00</span><span id="sSure">0:00</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ARKA YÜZ -->
+    <div class="yuz arka">
+      <div class="arka-ust">
+        <div class="mini-avatar" id="miniAvatar"></div>
+        <div><div class="ad" id="arkaIsim"></div><div class="alt" id="arkaKadi"></div></div>
+      </div>
+      <div class="arka-govde">
+        <h2 id="arkaBaslik"></h2>
+        <p id="arkaYazi"></p>
+        <div class="istatistik">
+          <div><small>Ziyaret</small><b id="arkaZiyaret">—</b></div>
+          <div><small>Konum</small><b id="arkaKonum">—</b></div>
+        </div>
+        <div class="iletisim" id="arkaLinkler"></div>
+        <button class="buton dolu" onclick="paylas()">Profili Paylaş</button>
+        <button class="buton bos" onclick="dondur()">↻ Geri Dön</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(async () => {
+// Yönetim uygulamasından kaydedilen config.json varsa onu kullan
+let A = AYARLAR;
+try {
+  const r = await fetch('config.json?v=' + Date.now(), { cache: 'no-store' });
+  if (r.ok) A = Object.assign({}, AYARLAR, await r.json());
+} catch (e) {}
+
+const $ = id => document.getElementById(id);
+
+const IKON = {
+  instagram:'<path d="M12 7a5 5 0 100 10 5 5 0 000-10zm0 8.2a3.2 3.2 0 110-6.4 3.2 3.2 0 010 6.4zM17.3 5.5a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4zM16 2H8a6 6 0 00-6 6v8a6 6 0 006 6h8a6 6 0 006-6V8a6 6 0 00-6-6zm4.2 14a4.2 4.2 0 01-4.2 4.2H8A4.2 4.2 0 013.8 16V8A4.2 4.2 0 018 3.8h8A4.2 4.2 0 0120.2 8z"/>',
+  spotify:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm4.6 14.4a.6.6 0 01-.9.2c-2.4-1.5-5.4-1.8-9-1a.6.6 0 11-.2-1.2c3.9-.9 7.2-.5 9.9 1.1.3.2.4.6.2.9zm1.2-2.7a.8.8 0 01-1 .3c-2.7-1.7-6.9-2.2-10.1-1.2a.8.8 0 01-.5-1.5c3.7-1.1 8.3-.6 11.4 1.4.4.2.5.7.2 1zm.1-2.8C14.7 9 9.4 8.8 6.3 9.7a.9.9 0 11-.5-1.8c3.5-1.1 9.4-.9 13.1 1.3a.9.9 0 01-1 1.7z"/>',
+  github:'<path d="M12 2a10 10 0 00-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.2-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 015 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0012 2z"/>',
+  tiktok:'<path d="M16.6 2h-3.3v13.4a2.9 2.9 0 11-2.9-2.9c.3 0 .6 0 .9.1V9.2a6.2 6.2 0 105.3 6.2V8.6a7.8 7.8 0 004.4 1.4V6.7a4.4 4.4 0 01-4.4-4.4z"/>',
+  youtube:'<path d="M21.6 7.2a2.5 2.5 0 00-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 002.4 7.2 26 26 0 002 12a26 26 0 00.4 4.8 2.5 2.5 0 001.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 001.8-1.8A26 26 0 0022 12a26 26 0 00-.4-4.8zM10 15V9l5.2 3z"/>',
+  x:'<path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/>',
+  discord:'<path d="M19.6 5.3A17 17 0 0015.4 4l-.5 1a15.6 15.6 0 00-5.8 0l-.5-1a17 17 0 00-4.2 1.3C1.7 9.4 1 13.3 1.3 17.2a17 17 0 005.2 2.6l1.1-1.8-1.8-.9.4-.3a12 12 0 0011.6 0l.4.3-1.8.9 1.1 1.8a17 17 0 005.2-2.6c.4-4.5-.7-8.4-3.1-11.9zM8.5 14.8c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm7 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/>',
+  mail:'<path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 4l-8 5-8-5V6l8 5 8-5z"/>',
+  web:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm6.9 6h-3a15.6 15.6 0 00-1.4-3.6A8 8 0 0118.9 8zM12 4a14 14 0 011.9 4h-3.8A14 14 0 0112 4zM4.3 14a8.2 8.2 0 010-4h3.4a16.5 16.5 0 000 4zm.8 2h3a15.6 15.6 0 001.4 3.6A8 8 0 015.1 16zm3-8h-3a8 8 0 014.3-3.6A15.6 15.6 0 008.1 8zM12 20a14 14 0 01-1.9-4h3.8A14 14 0 0112 20zm2.3-6H9.7a14.7 14.7 0 010-4h4.6a14.7 14.7 0 010 4zm.3 5.6a15.6 15.6 0 001.4-3.6h3a8 8 0 01-4.4 3.6zm1.7-5.6a16.5 16.5 0 000-4h3.4a8.2 8.2 0 010 4z"/>',
+};
+const svg = t => `<svg viewBox="0 0 24 24">${IKON[t] || IKON.web}</svg>`;
+
+/* Temel bilgiler */
+document.title = A.isim;
+$('isim').textContent = A.isim;
+$('kadi').textContent = A.kullaniciAdi;
+$('durum').textContent = A.durum;
+$('ustYazi').textContent = A.ustYazi;
+if (!A.ustYazi) $('ustYazi').classList.add('gizli');
+$('sehir').textContent = A.sehir;
+$('hakkinda').textContent = A.hakkinda;
+$('avatar').textContent = $('miniAvatar').textContent = (A.isim[0] || '?').toUpperCase();
+if (A.profilFoto) { const i = new Image(); i.onload = () => { ['avatar','miniAvatar'].forEach(id => { $(id).style.backgroundImage = `url("${A.profilFoto}")`; $(id).textContent = ''; }); }; i.src = A.profilFoto; }
+$('arkaIsim').textContent = A.isim; $('arkaKadi').textContent = A.kullaniciAdi;
+if (A.kapakFoto) { const i = new Image(); i.onload = () => $('kapak').style.backgroundImage = `url("${A.kapakFoto}")`; i.src = A.kapakFoto; }
+
+if (A.webSitesi) { $('web').innerHTML = svg('web') + '<span></span>'; $('web').querySelector('span').textContent = A.webSitesi;
+  $('web').href = A.webSitesi.startsWith('http') ? A.webSitesi : 'https://' + A.webSitesi; $('web').target = '_blank'; }
+else $('web').classList.add('gizli');
+if (A.alinti) $('alinti').textContent = `“${A.alinti}”`; else $('alinti').classList.add('gizli');
+
+function linkCiz(kap, liste) {
+  liste.forEach(l => {
+    const a = document.createElement('a');
+    a.className = 'link'; a.href = l.adres;
+    if (!l.adres.startsWith('mailto:')) { a.target = '_blank'; a.rel = 'noopener'; }
+    a.innerHTML = svg(l.tur) + '<span></span>';
+    a.querySelector('span').textContent = l.yazi;
+    kap.appendChild(a);
+  });
+}
+linkCiz($('linkler'), A.baglantilar);
+(A.arkaBaglantilar || []).forEach(l => {
+  const a = document.createElement('a');
+  a.href = l.adres;
+  if (!l.adres.startsWith('mailto:')) { a.target = '_blank'; a.rel = 'noopener'; }
+  a.innerHTML = `<span class="ik">${svg(l.tur)}</span><span class="yazi"><b></b><small></small></span><span class="ok">›</span>`;
+  a.querySelector('b').textContent = l.yazi;
+  a.querySelector('small').textContent = l.adres.replace(/^mailto:|^https?:\/\/(www\.)?/g, '').replace(/\/$/, '');
+  $('arkaLinkler').appendChild(a);
+});
+$('arkaBaslik').textContent = A.arkaBaslik;
+$('arkaYazi').textContent = A.arkaYazi;
+
+window.dondur = function dondur() {
+  const k = $('kart');
+  k.classList.add('yarim');
+  setTimeout(() => { k.classList.toggle('arkada'); k.classList.remove('yarim'); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 300);
+}
+function bildir(m) { const b = $('bildirim'); b.textContent = m; b.classList.add('goster'); setTimeout(() => b.classList.remove('goster'), 2000); }
+window.paylas = function paylas() {
+  const url = location.href.split('?')[0];
+  if (navigator.share) navigator.share({ title: A.isim, url }).catch(() => {});
+  else navigator.clipboard.writeText(url).then(() => bildir('Bağlantı kopyalandı ✓')).catch(() => bildir(url));
+}
+
+/* Renk teması */
+const RENKLER = { kirmizi:'#ff2d55', mor:'#a855f7', yesil:'#10b981', camgobegi:'#06d6f0' };
+function renkSec(ad) {
+  document.documentElement.style.setProperty('--accent', RENKLER[ad]);
+  document.querySelectorAll('.renkler button').forEach(b => b.classList.toggle('secili', b.dataset.r === ad));
+  try { localStorage.setItem('renk', ad); } catch (e) {}
+}
+Object.entries(RENKLER).forEach(([ad, hex]) => {
+  const b = document.createElement('button');
+  b.style.background = hex; b.dataset.r = ad; b.title = ad; b.onclick = () => renkSec(ad);
+  $('renkler').appendChild(b);
+});
+let kayitliRenk = null; try { kayitliRenk = localStorage.getItem('renk'); } catch (e) {}
+renkSec(RENKLER[kayitliRenk] ? kayitliRenk : (RENKLER[A.varsayilanRenk] ? A.varsayilanRenk : 'kirmizi'));
+
+/* Saat */
+let saatDilimi = 'Europe/Istanbul';
+function saatGuncelle() {
+  try { $('saat').textContent = new Date().toLocaleTimeString('tr-TR', { timeZone: saatDilimi, hour12: false }); }
+  catch (e) { saatDilimi = undefined; }
+}
+saatGuncelle(); setInterval(saatGuncelle, 1000);
+
+/* Konum: önce ziyaretçinin konumu (IP'den, izin istemeden), olmazsa ayarlardaki şehir */
+function getJSON(url) { return fetch(url).then(r => { if (!r.ok) throw 0; return r.json(); }); }
+async function konumBul() {
+  if (A.otomatikKonum) {
+    try {
+      const d = await getJSON('https://get.geojs.io/v1/ip/geo.json');
+      if (d.latitude) return { ad: [d.city, d.country_code].filter(Boolean).join(', '), lat: d.latitude, lon: d.longitude, tz: d.timezone };
+    } catch (e) {}
+    try {
+      const d = await getJSON('https://ipapi.co/json/');
+      if (d.latitude) return { ad: [d.city, d.country_code].filter(Boolean).join(', '), lat: d.latitude, lon: d.longitude, tz: d.timezone };
+    } catch (e) {}
+  }
+  const ara = A.sehir.split(',')[0].trim();
+  const g = await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(ara)}&count=1&language=tr`);
+  const r = g.results[0];
+  return { ad: A.sehir, lat: r.latitude, lon: r.longitude, tz: r.timezone };
+}
+function havaIkonu(k, gunduz) {
+  if (k >= 95) return '⛈️';
+  if (k >= 71 && k <= 77 || k >= 85 && k <= 86) return '❄️';
+  if (k >= 51 && k <= 67 || k >= 80 && k <= 82) return '🌧️';
+  if (k >= 45 && k <= 48) return '🌫️';
+  if (k >= 1 && k <= 3) return gunduz ? '⛅' : '☁️';
+  return gunduz ? '☀️' : '🌙';
+}
+$('arkaKonum').textContent = A.sehir;
+konumBul().then(k => {
+  $('sehir').textContent = k.ad; $('arkaKonum').textContent = k.ad;
+  if (k.tz) { saatDilimi = k.tz; saatGuncelle(); }
+  return getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${k.lat}&longitude=${k.lon}&current=temperature_2m,is_day,weather_code`);
+}).then(d => {
+  const c = d.current;
+  $('hava').textContent = `${havaIkonu(c.weather_code, c.is_day)} ${Math.round(c.temperature_2m)}°C`;
+}).catch(() => $('hava').textContent = '🌡️ --°C');
+
+/* Ziyaretçi istatistikleri ve sayaç */
+function sayacGoster(n) {
+  const t = n.toLocaleString('tr-TR');
+  $('arkaZiyaret').textContent = t;
+  if (A.goruntulenmeSayaci) { $('izlenmeSayi').textContent = t; $('izlenme').style.display = 'flex'; }
+}
+const yerel = !location.hostname || location.hostname === 'localhost';
+if (A.goatcounterKodu && !yerel) {
+  const gc = document.createElement('script');
+  gc.async = true; gc.src = 'https://gc.zgo.at/count.js';
+  gc.dataset.goatcounter = `https://${A.goatcounterKodu}.goatcounter.com/count`;
+  document.body.appendChild(gc);
+  // Sayaç: GoatCounter ayarlarında "Allow adding visitor counts" açık olmalı
+  getJSON(`https://${A.goatcounterKodu}.goatcounter.com/counter/TOTAL.json`)
+    .then(d => sayacGoster(parseInt(String(d.count).replace(/\D/g, ''), 10) + 1)).catch(() => {});
+} else {
+  const ad = (location.hostname || 'yerel').replace(/[^a-z0-9]/gi, '-');
+  getJSON(`https://api.counterapi.dev/v1/${ad}/ziyaret/up`)
+    .then(d => { if (typeof d.count === 'number') sayacGoster(d.count); }).catch(() => {});
+}
+
+/* Şu an dinliyor */
+function sureSn(s) { const [m, sn] = String(s).split(':').map(Number); return (m || 0) * 60 + (sn || 0); }
+function sureYaz(n) { return Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0'); }
+let toplam = 210, gecen = 0;
+function sarkiGoster(ad, sanatci, kapak, sure) {
+  $('sAd').textContent = ad; $('sSanatci').textContent = sanatci;
+  if (kapak) { $('sKapak').style.backgroundImage = `url("${kapak}")`; $('sKapak').textContent = ''; }
+  toplam = sureSn(sure) || 210; gecen = Math.floor(Math.random() * toplam * .6);
+  $('sSure').textContent = sureYaz(toplam);
+}
+setInterval(() => {
+  gecen = (gecen + 1) % toplam;
+  $('sGecen').textContent = sureYaz(gecen);
+  $('sCubuk').style.width = (gecen / toplam * 100) + '%';
+}, 1000);
+
+if (!A.sarkiBolumuGoster) $('sarkiBolumu').classList.add('gizli');
+else if (A.lastfmKullanici && A.lastfmApiAnahtari) {
+  const lastfm = () => fetch(`https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${encodeURIComponent(A.lastfmKullanici)}&api_key=${A.lastfmApiAnahtari}&format=json&limit=1`)
+    .then(r => r.json()).then(d => {
+      const t = d.recenttracks.track[0];
+      const img = (t.image || []).slice(-1)[0]['#text'];
+      if ($('sAd').textContent !== t.name) sarkiGoster(t.name, t.artist['#text'], img, A.sarki.sure);
+    }).catch(() => sarkiGoster(A.sarki.ad, A.sarki.sanatci, A.sarki.kapak, A.sarki.sure));
+  lastfm(); setInterval(lastfm, 30000);
+} else sarkiGoster(A.sarki.ad, A.sarki.sanatci, A.sarki.kapak, A.sarki.sure);
+
+/* Uçuşan parçacıklar */
+const cv = $('parcacik'), cx = cv.getContext('2d');
+let P = [];
+function boyut() { cv.width = innerWidth; cv.height = innerHeight; P = Array.from({ length: Math.min(60, innerWidth / 15) }, () => ({ x: Math.random() * cv.width, y: Math.random() * cv.height, r: Math.random() * 2 + .5, v: Math.random() * .4 + .1, a: Math.random() })); }
+boyut(); addEventListener('resize', boyut);
+(function ciz() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  const renk = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+  P.forEach(p => {
+    p.y -= p.v; if (p.y < -5) { p.y = cv.height + 5; p.x = Math.random() * cv.width; }
+    cx.globalAlpha = .35 + .4 * Math.abs(Math.sin(p.a += .01));
+    cx.fillStyle = renk; cx.shadowColor = renk; cx.shadowBlur = 8;
+    cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill();
+  });
+  requestAnimationFrame(ciz);
+})();
+})();
+</script>
+</body>
+</html>
