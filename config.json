@@ -36,7 +36,7 @@
     "sure": "3:30"
   },
   "sarkiBolumuGoster": true,
-  "goruntulenmeSayaci": true,
+  "goruntulenmeSayaci": false,
   "goatcounterKodu": "dionysoss11",
   "arkaBaslik": "Bana Ulaş",
   "arkaYazi": "",
