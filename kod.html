@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Spotify sunucu kodu</title>
+<style>body{margin:0;background:#0b0b0d;color:#eee;font:16px system-ui;padding:24px}button{background:#1db954;color:#000;border:0;border-radius:12px;padding:16px 28px;font-size:18px;font-weight:700;cursor:pointer}textarea{width:100%;height:60vh;margin-top:16px;background:#151517;color:#ccc;border:1px solid #333;border-radius:12px;padding:12px;font:12px monospace}</style></head><body>
+<h2>Spotify mini sunucu kodu</h2><p>1) Aşağıdaki yeşil butona bas. 2) Cloudflare kod düzenleyicisinde her şeyi seç (Ctrl+A) ve yapıştır (Ctrl+V). 3) Deploy'a bas.</p>
+<button id="b">Kodu kopyala</button>
+<textarea id="k" readonly>// Spotify "şu an dinliyor" mini sunucusu (Cloudflare Worker)
+// Gizli anahtar kullanmaz (PKCE). Gerekenler: CLIENT_ID aşağıda, KV bağlantısı adı "KV".
+const CLIENT_ID = "7bd31125d85542f68f0a7d3c68f48b55";
+const SCOPES = "user-read-currently-playing user-read-playback-state";
+
+const cors = { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" };
+const json = (o, s = 200) =&gt; new Response(JSON.stringify(o), { status: s, headers: { ...cors, "Content-Type": "application/json; charset=utf-8" } });
+const html = (t, s = 200) =&gt; new Response(`&lt;!doctype html&gt;&lt;meta charset="utf-8"&gt;&lt;body style="font:18px system-ui;background:#111;color:#eee;display:grid;place-items:center;height:100vh;margin:0"&gt;&lt;div style="max-width:480px;text-align:center"&gt;${t}&lt;/div&gt;`, { status: s, headers: { "Content-Type": "text/html; charset=utf-8" } });
+
+const b64url = (buf) =&gt; btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const rastgele = (n) =&gt; b64url(crypto.getRandomValues(new Uint8Array(n)));
+
+async function tokenAl(env, params) {
+  const r = await fetch("https://accounts.spotify.com/api/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ client_id: CLIENT_ID, ...params }),
+  });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error_description || d.error || "token hatası");
+  if (d.refresh_token) await env.KV.put("refresh_token", d.refresh_token);
+  await env.KV.put("access_token", d.access_token, { expirationTtl: Math.max(60, (d.expires_in || 3600) - 120) });
+  return d.access_token;
+}
+
+async function erisim(env) {
+  const a = await env.KV.get("access_token");
+  if (a) return a;
+  const rt = await env.KV.get("refresh_token");
+  if (!rt) return null;
+  return tokenAl(env, { grant_type: "refresh_token", refresh_token: rt });
+}
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    const geriDonus = `${url.origin}/callback`;
+    if (req.method === "OPTIONS") return new Response(null, { headers: { ...cors, "Access-Control-Allow-Methods": "GET" } });
+
+    // 1) Bağlan: yalnızca henüz bağlı değilken çalışır
+    if (url.pathname === "/login") {
+      if (await env.KV.get("refresh_token")) return html("Spotify zaten bağlı ✓");
+      const verifier = rastgele(48), state = rastgele(16);
+      const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+      await env.KV.put("pkce:" + state, verifier, { expirationTtl: 600 });
+      const q = new URLSearchParams({ client_id: CLIENT_ID, response_type: "code", redirect_uri: geriDonus, scope: SCOPES, state, code_challenge_method: "S256", code_challenge: challenge });
+      return Response.redirect("https://accounts.spotify.com/authorize?" + q, 302);
+    }
+
+    // 2) Spotify'dan dönüş
+    if (url.pathname === "/callback") {
+      const state = url.searchParams.get("state"), code = url.searchParams.get("code");
+      const verifier = state &amp;&amp; await env.KV.get("pkce:" + state);
+      if (!code || !verifier) return html("Bağlantı başarısız oldu. /login adresini tekrar aç.", 400);
+      await env.KV.delete("pkce:" + state);
+      try { await tokenAl(env, { grant_type: "authorization_code", code, redirect_uri: geriDonus, code_verifier: verifier }); }
+      catch (e) { return html("Hata: " + e.message, 400); }
+      return html("Spotify bağlandı ✓&lt;br&gt;&lt;br&gt;Bu pencereyi kapatabilirsin.");
+    }
+
+    // 3) Site bu adresi okur
+    if (url.pathname === "/now") {
+      try {
+        const token = await erisim(env);
+        if (!token) return json({ bagli: false, caliyor: false });
+        let r = await fetch("https://api.spotify.com/v1/me/player/currently-playing?additional_types=track,episode", { headers: { Authorization: "Bearer " + token } });
+        if (r.status === 401) { await env.KV.delete("access_token"); const t2 = await erisim(env); r = await fetch("https://api.spotify.com/v1/me/player/currently-playing?additional_types=track,episode", { headers: { Authorization: "Bearer " + t2 } }); }
+        if (r.status === 204) return json({ bagli: true, caliyor: false });
+        if (!r.ok) return json({ bagli: true, caliyor: false, hata: r.status });
+        const d = await r.json();
+        const it = d.item;
+        if (!it) return json({ bagli: true, caliyor: false });
+        const resimler = (it.album?.images || it.images || []);
+        return json({
+          bagli: true,
+          caliyor: !!d.is_playing,
+          sarki: it.name,
+          sanatci: (it.artists || []).map((a) =&gt; a.name).join(", ") || it.show?.name || "",
+          kapak: resimler[0]?.url || "",
+          link: it.external_urls?.spotify || "",
+          ilerleme: d.progress_ms || 0,
+          sure: it.duration_ms || 0,
+        });
+      } catch (e) { return json({ bagli: false, caliyor: false, hata: String(e.message || e) }, 200); }
+    }
+
+    return html('Spotify mini sunucusu çalışıyor. Bağlamak için &lt;a style="color:#1db954" href="/login"&gt;/login&lt;/a&gt;');
+  },
+};
+</textarea>
+<script>document.getElementById("b").onclick=function(){var k=document.getElementById("k");k.select();navigator.clipboard.writeText(k.value).then(function(){document.getElementById("b").textContent="Kopyalandı ✓"},function(){document.execCommand("copy");document.getElementById("b").textContent="Kopyalandı ✓"})};</script>
+</body></html>
