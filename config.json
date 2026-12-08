@@ -1,0 +1,61 @@
+{
+  "isim": "Adın Soyadın",
+  "kullaniciAdi": "@kullaniciadi",
+  "durum": "Çevrimiçi",
+  "profilFoto": "avatar.jpg",
+  "kapakFoto": "banner.jpg",
+  "ustYazi": "Buraya kısa bir söz ya da durum yaz",
+  "otomatikKonum": true,
+  "sehir": "İstanbul, TR",
+  "baglantilar": [
+    {
+      "tur": "instagram",
+      "yazi": "Instagram",
+      "adres": "https://instagram.com/kullaniciadi"
+    },
+    {
+      "tur": "spotify",
+      "yazi": "Spotify",
+      "adres": "https://open.spotify.com/user/kullaniciadi"
+    },
+    {
+      "tur": "github",
+      "yazi": "GitHub",
+      "adres": "https://github.com/kullaniciadi"
+    },
+    {
+      "tur": "tiktok",
+      "yazi": "TikTok",
+      "adres": "https://tiktok.com/@kullaniciadi"
+    }
+  ],
+  "webSitesi": "siten.com",
+  "hakkinda": "Kendin hakkında bir iki cümle.",
+  "alinti": "Per aspera ad astra",
+  "lastfmKullanici": "",
+  "lastfmApiAnahtari": "",
+  "sarki": {
+    "ad": "Şarkı Adı",
+    "sanatci": "Sanatçı",
+    "kapak": "",
+    "sure": "3:30"
+  },
+  "sarkiBolumuGoster": true,
+  "goruntulenmeSayaci": true,
+  "goatcounterKodu": "",
+  "arkaBaslik": "Bana Ulaş",
+  "arkaYazi": "İş birlikleri ve sorular için yazabilirsin.",
+  "arkaBaglantilar": [
+    {
+      "tur": "mail",
+      "yazi": "E-posta gönder",
+      "adres": "mailto:ornek@mail.com"
+    },
+    {
+      "tur": "web",
+      "yazi": "Web sitem",
+      "adres": "https://siten.com"
+    }
+  ],
+  "varsayilanRenk": "kirmizi"
+}
