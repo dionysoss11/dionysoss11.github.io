@@ -199,7 +199,17 @@ const AYARLAR = {
   .gizli { display:none !important; }
 
   /* ===== Tema: koyu mermer, mor parıltı ===== */
-  html,body { background:radial-gradient(120% 70% at 50% -10%, color-mix(in srgb,var(--accent) 22%,transparent), transparent 60%), #07050a; }
+  html { background:#060409; }
+  body { background:
+      radial-gradient(60% 45% at 50% 0%, color-mix(in srgb,var(--accent) 26%,transparent), transparent 70%),
+      radial-gradient(40% 35% at 0% 100%, color-mix(in srgb,var(--accent) 18%,transparent), transparent 70%),
+      radial-gradient(40% 35% at 100% 100%, color-mix(in srgb,var(--accent) 18%,transparent), transparent 70%),
+      radial-gradient(130% 100% at 50% 50%, transparent 45%, rgba(0,0,0,.75) 100%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1600'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='turbulence' baseFrequency='.0016 .0042' numOctaves='6' seed='19'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .32  0 0 0 0 .85  -1.6 0 0 0 .3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E") center/cover no-repeat,
+      #060409;
+    background-attachment:fixed; }
+  body::before { content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:repeating-linear-gradient(115deg, transparent 0 140px, color-mix(in srgb,var(--accent) 5%,transparent) 140px 141px, transparent 141px 300px); }
   .yuz { background:radial-gradient(130% 55% at 50% 0%, color-mix(in srgb,var(--accent) 16%,transparent), transparent 65%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='turbulence' baseFrequency='.0035 .009' numOctaves='6' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .62  0 0 0 0 .42  0 0 0 0 .92  -1.8 0 0 0 .4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E") center/700px, #0d0a12;
          border:1.5px solid color-mix(in srgb,var(--accent) 45%,transparent);
          box-shadow:0 0 0 1px rgba(255,255,255,.02), 0 0 48px -10px color-mix(in srgb,var(--accent) 60%,transparent), inset 0 0 80px color-mix(in srgb,var(--accent) 7%,transparent); }
