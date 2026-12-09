@@ -43,8 +43,13 @@
   "arkaBaglantilar": [
     {
       "tur": "mail",
-      "yazi": "E-posta gönder",
+      "yazi": "E-posta adres",
       "adres": "dionysoss61@gmail.com"
+    },
+    {
+      "tur": "mail",
+      "yazi": "E-posta gönder",
+      "adres": "https://mail.google.com/mail/?view=cm&fs=1&to=dionysoss61@gmail.com"
     }
   ],
   "varsayilanRenk": "kirmizi",
